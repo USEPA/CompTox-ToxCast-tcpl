@@ -45,6 +45,15 @@ tcplQueryAPI <- function(resource = "data", fld = NULL, val = NULL, return_flds 
 
     dat <- rbindlist(dat, use.names = TRUE, fill = TRUE)
     }
+
+    # If using new version of ctxR, throw warning for missing query values
+    if (!ctxR_old){
+    col_return <- tolower(fld)
+    val_return <- unique(dat[[col_return]])
+    missing_vals <- setdiff(val, val_return)
+    if (length(missing_vals) > 0) warning(paste0("Data not found for the following 'fld' and 'val' combos: \n", paste0(fld, ": ", missing_vals, collapse = "\n")))
+    }
+
     if (nrow(dat) == 0) return(dat)
 
     dat$dsstox_substance_id <- dat$dtxsid
@@ -73,6 +82,7 @@ tcplQueryAPI <- function(resource = "data", fld = NULL, val = NULL, return_flds 
   } else stop("'resource' must = 'data' or 'assay'.")
 
   # adjust column names
+  colnames(dat) <- gsub('mc[3-6]Param\\.', '', colnames(dat), perl = FALSE)
   colnames(dat) <- gsub("([a-z])([A-Z])", "\\1_\\L\\2", colnames(dat), perl = TRUE)
 
   # filter if searching by assay list
