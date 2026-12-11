@@ -1,6 +1,6 @@
 ---
 title: "tcpl: The ToxCast Data Analysis Pipeline </br> *Supporting Accessible Bioactivity Data for Toxicology*" 
-author: US EPA's Center for Computational Toxicology and Exposure ccte@epa.gov
+author: US EPA Office of Chemical Safety and Pollution Prevention
 output:
   rmdformats::readthedown:
     fig_retina: false

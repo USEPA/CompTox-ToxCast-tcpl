@@ -603,7 +603,7 @@ test_that("tcplLoadData loads mc 'agg' data for one aeid", {
   #expectations
   expect_true(is.data.table(dat))
   expect_true(nrow(dat) > 0)
-  expect_true(all(c("m0id", "m1id", "m2id", "m3id", "m4id", "acid", "aeid", "spid", 
+  expect_true(all(c("m0id", "m1id", "m2id", "m3id", "m4id", "acid", "aeid", "spid",
                     "conc", "resp", "bmad", "nconc", "nrep") %in% colnames(dat)))
   expect_true(mocked$aeid %in% dat$aeid)
 })
@@ -645,9 +645,9 @@ test_that("missing val error message", {
 #-------------------------------------------------------------------------------
 # Covers testing tcplLoadData with "API" driver
 # Using httptest mocking to automatically save json responses from http requests
-# NOTE -- updates to the CTX API may mean stored json files are out of date. In 
+# NOTE -- updates to the CTX API may mean stored json files are out of date. In
 # this case, delete the 'ctx' folder and rerun this ENTIRE test file (temporarily
-# replacing the 'apikey' string with a valid key) to repopulate the stored 
+# replacing the 'apikey' string with a valid key) to repopulate the stored
 # .jsons. These will likely be huge and will need to be edited by hand to reduce
 # their sizes. To do this, open the file(s) and remove all but one element of
 # the outer array -- we don't need more than one endpoint-sample. When editing
@@ -660,6 +660,7 @@ httptest::with_mock_dir("ctx", {
   tcplConf(pass = apikey,
            drvr = "API")
   data(test_api)
+  assays <- tcplQueryAPI(resource = "assay")
   test_that("level 3 API data loads by m4id", {
     expect_no_error(dat <- tcplLoadData(lvl = 3, fld = "m4id", val = test_api$m4id, add.fld = FALSE))
     expect_true(is.data.table(dat))
@@ -818,39 +819,31 @@ httptest::with_mock_dir("ctx", {
                  "Only type = 'mc' is supported using API data as source.")
   })
   test_that("data not found results in null data.table", {
-    expect_warning(dat <- tcplLoadData(lvl = 3, fld = "aeid", val = 0, add.fld = FALSE), 
-                   "Data not found for the following 'fld' and 'val' combos: 
-AEID: 0", fixed = TRUE)
+    expect_warning(dat <- tcplLoadData(lvl = 3, fld = "aeid", val = 0, add.fld = FALSE),
+                   "Data not found for the following 'fld' and 'val' combos: \nAEID: 0", fixed = TRUE)
     expect_equal(nrow(dat), 0)
-    expect_warning(dat <- tcplLoadData(lvl = 4, fld = "spid", val = "fakespid", add.fld = FALSE), 
-                   "Data not found for the following 'fld' and 'val' combos: 
-SPID: fakespid", fixed = TRUE)
+    expect_warning(dat <- tcplLoadData(lvl = 4, fld = "spid", val = "fakespid", add.fld = FALSE),
+                   "Data not found for the following 'fld' and 'val' combos: \nSPID: fakespid", fixed = TRUE)
     expect_equal(nrow(dat), 0)
-    expect_warning(dat <- tcplLoadData(lvl = 5, fld = "dtxsid", val = "fakedtxsid", add.fld = FALSE), 
-                   "Data not found for the following 'fld' and 'val' combos: 
-DTXSID: fakedtxsid", fixed = TRUE)
+    expect_warning(dat <- tcplLoadData(lvl = 5, fld = "dtxsid", val = "fakedtxsid", add.fld = FALSE),
+                   "Data not found for the following 'fld' and 'val' combos: \nDTXSID: fakedtxsid", fixed = TRUE)
     expect_equal(nrow(dat), 0)
     expect_warning(dat <- tcplLoadData(lvl = 6, fld = "m4id", val = 0, add.fld = FALSE),
-                   "Data not found for the following 'fld' and 'val' combos: 
-m4id: 0", fixed = TRUE)
+                   "Data not found for the following 'fld' and 'val' combos: \nm4id: 0", fixed = TRUE)
     expect_equal(nrow(dat), 0)
   })
   test_that("some data not found results in warning", {
-    expect_warning(dat <- tcplLoadData(lvl = 3, fld = "aeid", val = c(0, test_api$aeid), add.fld = FALSE), 
-                   "Data not found for the following 'fld' and 'val' combos: 
-AEID: 0", fixed = TRUE)
+    expect_warning(dat <- tcplLoadData(lvl = 3, fld = "aeid", val = c(0, test_api$aeid), add.fld = FALSE),
+                   "Data not found for the following 'fld' and 'val' combos: \nAEID: 0", fixed = TRUE)
     expect_true(nrow(dat) > 0)
-    expect_warning(dat <- tcplLoadData(lvl = 4, fld = "spid", val = c("fakespid", test_api$spid), add.fld = FALSE), 
-                   "Data not found for the following 'fld' and 'val' combos: 
-SPID: fakespid", fixed = TRUE)
+    expect_warning(dat <- tcplLoadData(lvl = 4, fld = "spid", val = c("fakespid", test_api$spid), add.fld = FALSE),
+                   "Data not found for the following 'fld' and 'val' combos: \nSPID: fakespid", fixed = TRUE)
     expect_true(nrow(dat) > 0)
-    expect_warning(dat <- tcplLoadData(lvl = 5, fld = "dtxsid", val = c("fakedtxsid", test_api$dtxsid), add.fld = FALSE), 
-                   "Data not found for the following 'fld' and 'val' combos: 
-DTXSID: fakedtxsid", fixed = TRUE)
+    expect_warning(dat <- tcplLoadData(lvl = 5, fld = "dtxsid", val = c("fakedtxsid", test_api$dtxsid), add.fld = FALSE),
+                   "Data not found for the following 'fld' and 'val' combos: \nDTXSID: fakedtxsid", fixed = TRUE)
     expect_true(nrow(dat) > 0)
     expect_warning(dat <- tcplLoadData(lvl = 6, fld = "m4id", val = c(0, test_api$m4id), add.fld = FALSE),
-                   "Data not found for the following 'fld' and 'val' combos: 
-m4id: 0", fixed = TRUE)
+                   "Data not found for the following 'fld' and 'val' combos: \nm4id: 0", fixed = TRUE)
     expect_true(nrow(dat) > 0)
   })
-}) 
+})
