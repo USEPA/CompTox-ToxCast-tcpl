@@ -2903,7 +2903,7 @@ The above example subsets to endpoints where `intended_target_type` is "protein"
 
 Similar to `tcplLoadAeid()`, `tcplLoadAcid()` loads assay component ID ($acid$) and assay component name ($acnm$) as well as any specified annotation fields. Like `tcplLoadAeid()`, output can be subset with as many `fld` and `val` as desired.
 
-```{r load_acid}
+```{r load_acid,eval=FALSE}
 # Load acid and acnm for given aeid
 acid <- tcplLoadAcid(fld = "aeid", val = c(663,891))
 
@@ -2945,7 +2945,7 @@ asids <- tcplLoadAsid(fld = c("organism", "tissue"),
 
 To load the normalized data type, or response unit, use `tcplLoadUnit()`. This function does not require `fld` and `val` parameters, but uses `aeid` as input. `tcplLoadUnit()` is typically used as an internal function for plotting.
 
-```{r load_unit}
+```{r load_unit, eval=FALSE}
 # Load resp_unit for given aeid
 unit <- tcplLoadUnit(aeid = c(663, 891))
 ```
