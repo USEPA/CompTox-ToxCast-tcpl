@@ -41,6 +41,7 @@ devtools::load_all()
 # Primary Packages #
 library(tcpl)
 library(tcplfit2)
+library(ctxR)
 # Data Formatting Packages #
 library(data.table)
 library(dplyr)
@@ -1667,7 +1668,7 @@ fits <- data.frame(
    exp4 = exp4(ps = c(tp = 895, ga = 15, er = 0.1), x = ex_conc),
    exp5 = exp5(ps = c(tp = 793, ga = 6.25, p = 1.25, er = 0.1), x = ex_conc)
 ) %>% 
-  melt(data = .,measure.vars = c("constant","poly1","poly2.mono.only","poly2.biphasic",
+  reshape2::melt(data = .,measure.vars = c("constant","poly1","poly2.mono.only","poly2.biphasic",
     "power", "hill","gnls","exp2","exp3","exp4","exp5"))
 
 ## Updated Colors ##
@@ -1767,7 +1768,7 @@ estCR <- mc4_example %>%
     exp5  = exp5(.[,c(exp5_tp, exp5_ga, exp5_p, exp5_er)], x = X) )
 # Format data into a data.frame for ease of plotting.
 estCR <- cbind.data.frame(X, estCR) %>%
-  melt(data = .,measure.vars = c(
+  reshape2::melt(data = .,measure.vars = c(
     "cnst", "poly1", "poly2", "power", "hill", "gnls", "exp2", "exp3", "exp4", "exp5"))
 
 ## Updated Colors ##
@@ -2827,7 +2828,7 @@ As described in greater detail within the Data Processing sections, a goal of MC
 Loading data is completed for a given endpoint ($aeid$), sample ($spid$), chemical ($dtxsid$), or endpoint-sample ($m4id$) by specifying `fld`. Set `add.fld = FALSE` is the option used to limit fields to those which are defaults for each level when loading from `invitrodb` directly. Leaving $add.fld = TRUE$ (default) will return all available fields, i.e. all information from levels 3 through 6.
 
 ## - By ID 
-```{r data_by_aeid}
+```{r data_by_aeid, eval=FALSE}
 # Load mc5 data by aeid
 mc5 <- tcplLoadData(lvl = 5,         # data level
                     fld = "aeid",    # fields to query on
@@ -2836,7 +2837,7 @@ mc5 <- tcplLoadData(lvl = 5,         # data level
                     add.fld = FALSE) # restrict to just level 5 parameters 
 ```
 
-```{r, echo=FALSE}
+```{r, echo=FALSE, eval=FALSE, include=FALSE}
 knitr::kable(head(mc5))%>% 
  kableExtra::kable_styling("striped") %>% 
  kableExtra::scroll_box(width = "100%")
