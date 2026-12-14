@@ -2884,7 +2884,7 @@ The `tcplLoadAsid()`, `tcplLoadAid()`, `tcplLoadAcid()`, and `tcplLoadAeid()` fu
 
 `tcplLoadAeid()` is used to load endpoint ID ($aeid$) and endpoint name ($aenm$) as well any mapped annotations. Any annotations field can be used in the `fld` and `val` parameters to produce an annotations subset. Users may consider reviewing all annotations via `tcplQueryAPI(resource = "assay")` if unsure which values to supply.
 
-```{r load_aeid}
+```{r load_aeid, eval=FALSE}
 # Load aeid and aenm for given acid
 aeid <- tcplLoadAeid(fld = "acid", val = 400)
 print(aeid)
@@ -2892,7 +2892,7 @@ print(aeid)
 
 Users may subset on as many fields as desired. `tcplLoadAeid()` joins the criteria with multiple `fld` and `val` as an “AND” rather than “OR”, meaning the subset returns rows where all are TRUE. `val` has the same length that `fld`. To combine fields of different types (i.e. numeric and string), or of different element lengths, ensure all values are provided in appropriate length lists.
 
-```{r load_aeid_plus}
+```{r load_aeid_plus, eval=FALSE}
 # Subset all aeids by using multiple fields -- NOTE: val must be same length in list form!
 aeids <- tcplLoadAeid(fld = c("intended_target_type", "detection_technology_type"), 
                       val = list("protein", c("Colorimetric", "Fluorescence"))) # list length == 2!
