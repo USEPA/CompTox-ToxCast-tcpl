@@ -35,31 +35,31 @@ tcplQueryAPI <- function(resource = "data", fld = NULL, val = NULL, return_flds 
 
     # remove missing elements
     # If using older version of ctxR (1.1.3), remove NA values from query
-    ctxR_old <- FALSE
-    if (is.null(dim(dat))){
-    ctxR_old = TRUE
-    lb <- length(dat) # store length before
-    na_names <- names(dat[sapply(dat, nrow) == 0])
-    dat <- dat[sapply(dat, nrow) > 0]
-    if (lb != length(dat)) warning(paste0("Data not found for the following 'fld' and 'val' combos: \n", paste0(fld, ": ", na_names, collapse = "\n")))
-
-    dat <- rbindlist(dat, use.names = TRUE, fill = TRUE)
-    }
+    # ctxR_old <- FALSE
+    # if (is.null(dim(dat))){
+    # ctxR_old = TRUE
+    # lb <- length(dat) # store length before
+    # na_names <- names(dat[sapply(dat, nrow) == 0])
+    # dat <- dat[sapply(dat, nrow) > 0]
+    # if (lb != length(dat)) warning(paste0("Data not found for the following 'fld' and 'val' combos: \n", paste0(fld, ": ", na_names, collapse = "\n")))
+    #
+    # dat <- rbindlist(dat, use.names = TRUE, fill = TRUE)
+    # }
 
     # If using new version of ctxR, throw warning for missing query values
-    if (!ctxR_old){
+#    if (!ctxR_old){
     col_return <- tolower(fld)
     val_return <- unique(dat[[col_return]])
     missing_vals <- setdiff(val, val_return)
     if (length(missing_vals) > 0) warning(paste0("Data not found for the following 'fld' and 'val' combos: \n", paste0(fld, ": ", missing_vals, collapse = "\n")))
-    }
+#    }
 
     if (nrow(dat) == 0) return(dat)
 
     dat$dsstox_substance_id <- dat$dtxsid
 
     # unlist conc, resp, flag, mc6mthdid
-    unlist_cols <- ifelse(ctxR_old, c("conc", "resp", "flag", "mc6MthdId"), c('mc3Param.conc', 'mc3Param.resp', 'mc6Param.flag', 'mc6Param.mc6MthdId'))
+    unlist_cols <- c('mc3Param.conc', 'mc3Param.resp', 'mc6Param.flag', 'mc6Param.mc6MthdId')#ifelse(ctxR_old, c("conc", "resp", "flag", "mc6MthdId"), c('mc3Param.conc', 'mc3Param.resp', 'mc6Param.flag', 'mc6Param.mc6MthdId'))
     for (col in unlist_cols) {
     dat[[col]] <- lapply(dat[[col]], function(x) {
       # Unlist the element
