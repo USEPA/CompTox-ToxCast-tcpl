@@ -4,6 +4,9 @@
 \alias{mc5}
 \title{Perform level 5  
 multiple-concentration processing}
+\usage{
+mc5(ae, wr = FALSE)
+}
 \arguments{
 \item{ae}{Integer of length 1, assay endpoint id (aeid) for processing.}
 
