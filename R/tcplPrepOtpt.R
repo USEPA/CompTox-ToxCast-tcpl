@@ -78,7 +78,7 @@ tcplPrepOtpt <- function(dat, ids = NULL) {
                    y = dat, 
                    by = "aeid",
                    all.y = TRUE)
-      dat <- merge(dat, tcplLoadUnit(dat[ , unique(aeid)]), by = "aeid")
+      dat <- merge(dat, unique(tcplLoadUnit(dat[ , unique(aeid)])), by = "aeid")
     }
   }
   

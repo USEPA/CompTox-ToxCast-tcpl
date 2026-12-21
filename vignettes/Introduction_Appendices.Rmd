@@ -1,6 +1,6 @@
 ---
 title: "tcpl: The ToxCast Data Analysis Pipeline </br> *Supporting Accessible Bioactivity Data for Toxicology*" 
-author: US EPA's Center for Computational Toxicology and Exposure ccte@epa.gov
+author: US EPA Office of Chemical Safety and Pollution Prevention
 output:
   rmdformats::readthedown:
     fig_retina: false
@@ -41,6 +41,7 @@ devtools::load_all()
 # Primary Packages #
 library(tcpl)
 library(tcplfit2)
+library(ctxR)
 # Data Formatting Packages #
 library(data.table)
 library(dplyr)
@@ -60,7 +61,7 @@ library(kableExtra)
 
 # Overview
 
-The ToxCast Data Analysis Pipeline `tcpl` is an R package that manages, models, plots, and stores ToxCast data to populate its linked MySQL database, `invitrodb`. The [U.S. Environmental Protection Agency (EPA)'s Toxicity Forecaster (ToxCast^TM^) program](https://www.epa.gov/comptox-tools/toxicity-forecasting-toxcast) includes *in vitro* medium- and high-throughput screening (HTS) assays for the prioritization and hazard characterization of thousands of chemicals of interest. Targeted and confirmatory assays (like ToxCast assays) comprise Tiers 2-3 of the Computational Toxicology Blueprint ([Thomas et al., 2019](https://pubmed.ncbi.nlm.nih.gov/30835285/)), and employ automated chemical screening technologies to evaluate the effects of chemical exposure on living cells and biological macromolecules, such as proteins.
+The ToxCast Data Analysis Pipeline `tcpl` is an R package that manages, models, plots, and stores ToxCast data to populate its linked MySQL database, `invitrodb`. The [U.S. Environmental Protection Agency (EPA)'s Toxicity Forecaster (ToxCast^TM^) program](https://www.epa.gov/comptox-tools/toxicity-forecasting-toxcast) includes *in vitro* medium- and high-throughput screening (HTS) assays for the prioritization and hazard characterization of thousands of chemicals of interest. Targeted and confirmatory assays (like ToxCast assays) comprise Tiers 2-3 of the Computational Toxicology Blueprint ([Thomas et al., 2019](https://doi.org/10.1093/toxsci/kfz058)), and employ automated chemical screening technologies to evaluate the effects of chemical exposure on living cells and biological macromolecules, such as proteins.
 
 The `tcpl` package is a flexible analysis pipeline capable of efficiently processing and storing large volumes of data. The diverse data, received in heterogeneous formats from numerous vendors, are transformed to a standard computable format via [Level 0 Pre-processing](#lvl0-preprocessing) then loaded into the database by vendor-specific R scripts. Describing the specific transformations is outside the scope of this package, but can be done for virtually any chemical screening effort, provided the data includes the minimum required information. Once data is loaded into the database, generalized processing functions provided in this package process, normalize, model, qualify, and visualize the data.
 
@@ -80,7 +81,7 @@ In addition to storing the data, the `invitrodb` stores every processing and ana
 Check out the following publications for additional information on the overall [US EPA's Toxicity Forecaster (ToxCast) Program](https://www.epa.gov/comptox-tools/toxicity-forecasting-toxcast). Assay-specific publications describing assay design or results are available in the `assay_references` and `citations` tables.
 
 * [Feshuk et al., 2023](https://www.frontiersin.org/journals/toxicology/articles/10.3389/ftox.2023.1275980): The ToxCast pipeline: updates to curve-fitting approaches and database structure
-* [Filer et al.,2017](https://pubmed.ncbi.nlm.nih.gov/27797781/): tcpl: the ToxCast pipeline for high-throughput screening data
+* [Filer et al.,2017](https://doi.org/10.1093/bioinformatics/btw680): tcpl: the ToxCast pipeline for high-throughput screening data
 * [Sheffield et al., 2021](https://doi.org/10.1093/bioinformatics/btab779): tcplfit2: an R-language general purpose concentration–response modeling package
 * [Judson et al., 2016](https://doi.org/10.1093/toxsci/kfw092):  Analysis of the Effects of Cell Stress and Cytotoxicity on In Vitro Assay Activity Across a Diverse Chemical and Assay Space
 
@@ -1667,7 +1668,7 @@ fits <- data.frame(
    exp4 = exp4(ps = c(tp = 895, ga = 15, er = 0.1), x = ex_conc),
    exp5 = exp5(ps = c(tp = 793, ga = 6.25, p = 1.25, er = 0.1), x = ex_conc)
 ) %>% 
-  melt(data = .,measure.vars = c("constant","poly1","poly2.mono.only","poly2.biphasic",
+  reshape2::melt(data = .,measure.vars = c("constant","poly1","poly2.mono.only","poly2.biphasic",
     "power", "hill","gnls","exp2","exp3","exp4","exp5"))
 
 ## Updated Colors ##
@@ -1767,7 +1768,7 @@ estCR <- mc4_example %>%
     exp5  = exp5(.[,c(exp5_tp, exp5_ga, exp5_p, exp5_er)], x = X) )
 # Format data into a data.frame for ease of plotting.
 estCR <- cbind.data.frame(X, estCR) %>%
-  melt(data = .,measure.vars = c(
+  reshape2::melt(data = .,measure.vars = c(
     "cnst", "poly1", "poly2", "power", "hill", "gnls", "exp2", "exp3", "exp4", "exp5"))
 
 ## Updated Colors ##
@@ -2313,7 +2314,7 @@ write_xlsx(varmat, path = "varmat_output.xlsx")
 
 ## Cytotoxicity Burst Distribution{#burst}
 
-Estimates of chemical concentrations that elicit cytotoxicity and/or cell stress have been informative for contextualizing bioactivity screening data in ToxCast by providing information on the likelihood that these data may be confounded by assay interference resulting from cytotoxicity and/or cell stress, particularly when a parallel or in-well estimate of cell viability is unavailable. As such, general estimates of the median and lower bound concentrations that might elicit cytotoxicity and/or cell stress *in vitro* have previously been calculated using the `tcplCytoPt()` function, which considers activity across a suite of cell-based assays based on updates to previous work [(Judson et al., 2016)](https://pubmed.ncbi.nlm.nih.gov/27605417/).
+Estimates of chemical concentrations that elicit cytotoxicity and/or cell stress have been informative for contextualizing bioactivity screening data in ToxCast by providing information on the likelihood that these data may be confounded by assay interference resulting from cytotoxicity and/or cell stress, particularly when a parallel or in-well estimate of cell viability is unavailable. As such, general estimates of the median and lower bound concentrations that might elicit cytotoxicity and/or cell stress *in vitro* have previously been calculated using the `tcplCytoPt()` function, which considers activity across a suite of cell-based assays based on updates to previous work [(Judson et al., 2016)](https://doi.org/10.1093/toxsci/kfw148).
 
 The burst threshold can be used to infer activity above or below an estimated threshold of generalized cell stress and/or cytotoxicity, where users can define the degree of difference between some observed bioactivity and estimates of cell stress and/or cytotoxicity needed in order to discern "selective" activity (i.e., bioactivity thought to occur independently of cell stress and/or cytotoxicity) vs. "non-selective" activity (i.e., bioactivity that appears to occur concomitantly with estimates of the concentration needed for cell stress and/or cytotoxicity).
 
@@ -2346,13 +2347,13 @@ Given ToxCast includes a heterogeneous set of assays across a diverse biological
 
 ## Administered Equivalent Doses {#Administered-Equivalent-Doses}
 
-The highest level assumption in the *in vitro* to *in vivo* extrapolation (IVIVE) approach employed here is that the *in vitro* bioactive concentration in a ToxCast assay endpoint is roughly equivalent to a human plasma concentration *in vivo*. For a review of IVIVE, please see: [Breen et al., 2021](https://pubmed.ncbi.nlm.nih.gov/34056988/)
+The highest level assumption in the *in vitro* to *in vivo* extrapolation (IVIVE) approach employed here is that the *in vitro* bioactive concentration in a ToxCast assay endpoint is roughly equivalent to a human plasma concentration *in vivo*. For a review of IVIVE, please see: [Breen et al., 2021](https://doi.org/10.1080/17425255.2021.1935867)
 
 For `invitrodb` v4.2 onward, the `mc7` table contains pre-generated administered equivalent dose ($AED$) values using several potency metrics from `invitrodb` and a subset of models from the High-throughput Toxicokinetics R package, [`httk`](https://CRAN.R-project.org/package=httk). As implemented, this `mc7` table provides users with pre-calculated estimates of the *in vivo* human $AED$ (mg/kg/day) based on the *in vitro* bioactive concentrations as seen in ToxCast screening data.
 
 ### Implementation
 
-AEDs are generated in a separate .R script using the [httk R package](https://CRAN.R-project.org/package=httk) because of the resource-intensive nature of running the Monte Carlo simulations to get estimates of plasma concentration for the median (50th %-ile) and most sensitive (95th %-ile) toxicokinetic individuals. invitrodb v4.2 leveraged calculated AEDs for both the 3-compartment steady state ($3compartmentss$) model and the physiologically-based toxicokinetic ($pbtk$) model. The invitrodb v4.3 `mc7` table was generated using httk v2.6.1, which includes the new "sumclearances" model, as described in [Wambaugh et al. (2025)](https://pubs.acs.org/doi/10.1021/acs.estlett.4c00967). The "sumclearances" model includes exhalation and assumes steady state, therefore using the "pbtk" and "3compartmentss" model was deemed duplicative since it also runs at steady-state and lacks exhalation component for semi-volatiles. Given the large number of chemicals and endpoints included in `invitrodb`, generation of the `mc7` table as configured with the options below took 24 hours using 40 cores.
+AEDs are generated in a separate .R script using the [httk R package](https://CRAN.R-project.org/package=httk) because of the resource-intensive nature of running the Monte Carlo simulations to get estimates of plasma concentration for the median (50th %-ile) and most sensitive (95th %-ile) toxicokinetic individuals. invitrodb v4.2 leveraged calculated AEDs for both the 3-compartment steady state ($3compartmentss$) model and the physiologically-based toxicokinetic ($pbtk$) model. The invitrodb v4.3 `mc7` table was generated using httk v2.6.1, which includes the new "sumclearances" model, as described in [Wambaugh et al. (2025)](https://doi.org/10.1021/acs.estlett.4c00967). The "sumclearances" model includes exhalation and assumes steady state, therefore using the "pbtk" and "3compartmentss" model was deemed duplicative since it also runs at steady-state and lacks exhalation component for semi-volatiles. Given the large number of chemicals and endpoints included in `invitrodb`, generation of the `mc7` table as configured with the options below took 24 hours using 40 cores.
 
 Using the ToxCast endpoint-sample-specific potency estimates (i.e. $BMD$, $ACC$, AC~50~), human administered equivalent doses are extrapolated using the simplified derivation below:
 
@@ -2397,7 +2398,7 @@ htmlTable(output,
 
 There is high value in understanding the outcomes of solubilization and chemical stability in the vehicle chosen to solubilize the chemical, i.e. a chemical's applicability domain for *in vitro* screening. This informs what chemicals and samples should screened in future experiments. It also helps inform future structural models to understand which chemicals will be stable and detectable in solubilization, and further provide insight into possible degradation products that could be synthesized or purchased. Most critically, this information promotes understanding of uncertainty in estimates of initial experimental concentration of chemicals. 
 
-To establish a resource of applicability domain information at the substance and sample level, a retrospective analysis of the [analytical QC data for the ToxCast/Tox21 chemical library](https://tripod.nih.gov/tox/samples) was conducted. For details regarding the measurement of data, please see: [Richard et al., 2024](https://pubs.acs.org/doi/10.1021/acs.chemrestox.4c00330). The retrospective analysis involved reviewing legacy reports from gas chromatography-mass spectrometry (GCMS), liquid chromatography-mass spectrometry (LCMS), and Nuclear Magnetic Resonance (NMR) experiments. The analytical QC results from original NCATS sample ids have been connected to ToxCast sample ids through source bottle lineage. Visit the [Analytical QC list on AMOS](https://www.epa.gov/comptox-tools/analytical-methods-and-open-spectral-amos-database-user-guide#AnalyticalQC) (Analytical Methods & Open Spectra) for access to the complete repository of source documents. Additional Analytical QC experiments, such as for the PFAS chemical library, and integration efforts are ongoing. 
+To establish a resource of applicability domain information at the substance and sample level, a retrospective analysis of the [analytical QC data for the ToxCast/Tox21 chemical library](https://tripod.nih.gov/tox/samples) was conducted. For details regarding the measurement of data, please see: [Richard et al., 2024](https://doi.org/10.1021/acs.chemrestox.4c00330). The retrospective analysis involved reviewing legacy reports from gas chromatography-mass spectrometry (GCMS), liquid chromatography-mass spectrometry (LCMS), and Nuclear Magnetic Resonance (NMR) experiments. The analytical QC results from original NCATS sample ids have been connected to ToxCast sample ids through source bottle lineage. Visit the [Analytical QC list on AMOS](https://www.epa.gov/comptox-tools/analytical-methods-and-open-spectral-amos-database-user-guide#AnalyticalQC) (Analytical Methods & Open Spectra) for access to the complete repository of source documents. Additional Analytical QC experiments, such as for the PFAS chemical library, and integration efforts are ongoing. 
 
 ### Descriptions of Fields and Possible Options
 
@@ -2827,7 +2828,7 @@ As described in greater detail within the Data Processing sections, a goal of MC
 Loading data is completed for a given endpoint ($aeid$), sample ($spid$), chemical ($dtxsid$), or endpoint-sample ($m4id$) by specifying `fld`. Set `add.fld = FALSE` is the option used to limit fields to those which are defaults for each level when loading from `invitrodb` directly. Leaving $add.fld = TRUE$ (default) will return all available fields, i.e. all information from levels 3 through 6.
 
 ## - By ID 
-```{r data_by_aeid}
+```{r data_by_aeid, eval=FALSE}
 # Load mc5 data by aeid
 mc5 <- tcplLoadData(lvl = 5,         # data level
                     fld = "aeid",    # fields to query on
@@ -2836,7 +2837,7 @@ mc5 <- tcplLoadData(lvl = 5,         # data level
                     add.fld = FALSE) # restrict to just level 5 parameters 
 ```
 
-```{r, echo=FALSE}
+```{r, echo=FALSE, eval=FALSE, include=FALSE}
 knitr::kable(head(mc5))%>% 
  kableExtra::kable_styling("striped") %>% 
  kableExtra::scroll_box(width = "100%")
@@ -2883,7 +2884,7 @@ The `tcplLoadAsid()`, `tcplLoadAid()`, `tcplLoadAcid()`, and `tcplLoadAeid()` fu
 
 `tcplLoadAeid()` is used to load endpoint ID ($aeid$) and endpoint name ($aenm$) as well any mapped annotations. Any annotations field can be used in the `fld` and `val` parameters to produce an annotations subset. Users may consider reviewing all annotations via `tcplQueryAPI(resource = "assay")` if unsure which values to supply.
 
-```{r load_aeid}
+```{r load_aeid, eval=FALSE}
 # Load aeid and aenm for given acid
 aeid <- tcplLoadAeid(fld = "acid", val = 400)
 print(aeid)
@@ -2891,7 +2892,7 @@ print(aeid)
 
 Users may subset on as many fields as desired. `tcplLoadAeid()` joins the criteria with multiple `fld` and `val` as an “AND” rather than “OR”, meaning the subset returns rows where all are TRUE. `val` has the same length that `fld`. To combine fields of different types (i.e. numeric and string), or of different element lengths, ensure all values are provided in appropriate length lists.
 
-```{r load_aeid_plus}
+```{r load_aeid_plus, eval=FALSE}
 # Subset all aeids by using multiple fields -- NOTE: val must be same length in list form!
 aeids <- tcplLoadAeid(fld = c("intended_target_type", "detection_technology_type"), 
                       val = list("protein", c("Colorimetric", "Fluorescence"))) # list length == 2!
@@ -2902,7 +2903,7 @@ The above example subsets to endpoints where `intended_target_type` is "protein"
 
 Similar to `tcplLoadAeid()`, `tcplLoadAcid()` loads assay component ID ($acid$) and assay component name ($acnm$) as well as any specified annotation fields. Like `tcplLoadAeid()`, output can be subset with as many `fld` and `val` as desired.
 
-```{r load_acid}
+```{r load_acid,eval=FALSE}
 # Load acid and acnm for given aeid
 acid <- tcplLoadAcid(fld = "aeid", val = c(663,891))
 
@@ -2944,7 +2945,7 @@ asids <- tcplLoadAsid(fld = c("organism", "tissue"),
 
 To load the normalized data type, or response unit, use `tcplLoadUnit()`. This function does not require `fld` and `val` parameters, but uses `aeid` as input. `tcplLoadUnit()` is typically used as an internal function for plotting.
 
-```{r load_unit}
+```{r load_unit, eval=FALSE}
 # Load resp_unit for given aeid
 unit <- tcplLoadUnit(aeid = c(663, 891))
 ```
