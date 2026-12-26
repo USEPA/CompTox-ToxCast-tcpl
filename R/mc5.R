@@ -33,7 +33,8 @@ mc5 <- function(ae, wr = FALSE) {
   modl_prob <- cnst_prob <- hill_er <- modl_tp <- modl_ga <- modl_gw <- NULL
   hill_rmse <- hill_prob <- modl_acb <- modl_acc <- gnls_er <- modl_la <- NULL
   gnls_la <- modl_lw <- gnls_lw <- gnls_rmse <- gnls_prob <- actp <- NULL
-  modl_ac10 <- model_type <- conc <- loec_hitc <- NULL 
+  modl_ac10 <- model_type <- conc <- loec_hitc <- med_resp <- loec_top <- NULL
+  m4id <- aeid <- resp <- NULL
   
   overwrite_osd <- FALSE
   
@@ -133,12 +134,33 @@ mc5 <- function(ae, wr = FALSE) {
       }
       
       mc3 <- tcplLoadData(3L, fld='aeid', val=ae, type='mc')
+      mc3 <- mc3[!is.na(conc)]
       
       mc3[, loec_coff := lapply(.SD, all_resp_gt_conc), by=.(spid, conc), .SDcols = c("resp")]
       suppressWarnings(mc3[, loec := min(conc[loec_coff == 1]), by = spid]) # Define the loec for each SPID
       mc3[is.infinite(loec), loec := NA] #convert Inf to NA
       mc3[, loec_hitc := max(loec_coff), by = spid] # is there a loec? used for hitc
+      mc3[, med_resp := median(resp), by = .(spid, conc)]
+      mc3[, loec_top := {
+        if (all(is.na(loec))) {
+          NA_real_
+        } else {
+          loec_med <- med_resp[conc == loec[1]][1]
+          if (is.na(loec_med)) {
+            NA_real_
+          } else if (loec_med > 0) {
+            max(med_resp, na.rm = TRUE)
+          } else if (loec_med < 0) {
+            min(med_resp, na.rm = TRUE)
+          } else {
+            max_pos <- max(med_resp, na.rm = TRUE)
+            min_neg <- min(med_resp, na.rm = TRUE)
+            ifelse(abs(max_pos) >= abs(min_neg), max_pos, min_neg)
+          }
+        }
+      }, by = spid]
       mc3 <- mc3[dat, mult='first', on='spid', nomatch=0L]
+      mc3_loec_top <- mc3[!is.na(loec_top), list(m4id, aeid, coff, hit_param = "top", hit_val = loec_top)]
       mc3 <- mc3[,c("m4id","aeid","coff","loec")] |> melt(measure.vars = c("loec"), variable.name = "hit_param", value.name = "hit_val")
     }
     

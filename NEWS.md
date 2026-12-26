@@ -2,6 +2,7 @@
 
 ## Minor improvements and fixes
 
+* Update `ow_loec.coff` and `mc5()` to set `top` to the maximum median response in the direction of the fit LOEC (#313)
 * Update tcplLoadData formatting following ctxR v1.2.0 changes (#384)
 * Update API recordings for invitrodb v4.3 as available in CTX Bioactivity API v1.2.0 (#384)
 * Minor vignette updates (#384)
