@@ -1,3 +1,11 @@
+# tcpl 3.3.2
+
+## Minor improvements and fixes
+
+* Update tcplLoadData formatting following ctxR v1.2.0 changes (#384)
+* Update API recordings for invitrodb v4.3 as available in CTX Bioactivity API v1.2.0 (#384)
+* Minor vignette updates (#384)
+
 # tcpl 3.3.1
 
 ## Minor improvements and fixes
