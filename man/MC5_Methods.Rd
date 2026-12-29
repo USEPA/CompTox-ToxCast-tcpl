@@ -121,7 +121,8 @@ Log Base 2
   \item{ow_loec.coff}{Identify the lowest observed effective concentration (loec) where the values 
   of all responses are outside the cutoff band (i.e. abs(resp) > cutoff). loec is stored alongside 
   winning model and potency estimates. If loec exists, assume hit call = 1, fitc = 100, 
-  model_type = 1, and if not, assume hit call = 0.}
+  model_type = 1, and top equals the maximum median response in the direction of the fit loec; 
+  if not, assume hit call = 0.}
   \item{include_loec.coff}{Identify the lowest observed effective concentration (loec) where the 
   values of all responses are outside the cutoff band (i.e. abs(resp) > cutoff). loec is 
   stored alongside winning model and potency estimates.}

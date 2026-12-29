@@ -116,7 +116,8 @@
 #'   \item{ow_loec.coff}{Identify the lowest observed effective concentration (loec) where the values 
 #'   of all responses are outside the cutoff band (i.e. abs(resp) > cutoff). loec is stored alongside 
 #'   winning model and potency estimates. If loec exists, assume hit call = 1, fitc = 100, 
-#'   model_type = 1, and if not, assume hit call = 0.}
+#'   model_type = 1, and top equals the maximum median response in the direction of the fit loec; 
+#'   if not, assume hit call = 0.}
 #'   \item{include_loec.coff}{Identify the lowest observed effective concentration (loec) where the 
 #'   values of all responses are outside the cutoff band (i.e. abs(resp) > cutoff). loec is 
 #'   stored alongside winning model and potency estimates.}
@@ -361,12 +362,15 @@ mc5_mthds <- function(ae) {
       
       # get all endpoint sample m4ids where the loec param is not na
       e1 <- bquote(loec.m4ids <- dat[(hit_param == "loec") & !is.na(hit_val), unique(m4id)])
+      # replace top with maximum median response in the direction of the fit loec
+      e2 <- bquote(dat <- rbind(dat[is.na(hit_param) | hit_param != "top"], mc3_loec_top, fill = TRUE))
+      e3 <- bquote(setorder(dat, m4id))
       # set hitcall and hitc param to 1 if found in m4id list and 0 if not
-      e2 <- bquote(dat[hit_param == "hitcall", hit_val:=ifelse(m4id %in% loec.m4ids, 1, 0)])
-      e3 <- bquote(dat[, hitc:=ifelse(m4id %in% loec.m4ids, 1, 0)])
+      e4 <- bquote(dat[hit_param == "hitcall", hit_val:=ifelse(m4id %in% loec.m4ids, 1, 0)])
+      e5 <- bquote(dat[, hitc:=ifelse(m4id %in% loec.m4ids, 1, 0)])
       # update modl to loec, fitc to 100, model_type to 1
-      e4 <- bquote(dat[, c("modl", "fitc", "model_type") := list("loec", 100L, 1)])
-      list(e1, e2, e3, e4)
+      e6 <- bquote(dat[, c("modl", "fitc", "model_type") := list("loec", 100L, 1)])
+      list(e1, e2, e3, e4, e5, e6)
       
     },
     
